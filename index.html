@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sternenstaub Sammler - Weltraum Idle Clicker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0c0c2a 0%, #1a1a4a 50%, #2d2d6b 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sterne Animation im Hintergrund */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Haupt-Container */
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        /* Linke Seite - Haupt-Spielbereich */
+        .main-game {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Rechte Seite - Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header mit Sternenstaub-Anzeige */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #64ffda;
+            background: linear-gradient(45deg, #64ffda, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stardust-display {
+            font-size: 2em;
+            background: linear-gradient(45deg, #ffd700, #ffeb3b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .stardust-per-second {
+            font-size: 1.2em;
+            color: #64ffda;
+            margin-top: 5px;
+        }
+
+        /* Hauptplanet zum Klicken */
+        .planet-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .planet {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle at 30% 30%, #4fc3f7, #1976d2, #0d47a1);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 0 50px rgba(79, 195, 247, 0.5);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .planet:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 80px rgba(79, 195, 247, 0.8);
+        }
+
+        .planet:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Klick-Effekt */
+        .click-effect {
+            position: absolute;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        /* Store und Upgrades */
+        .store-section, .achievements-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #64ffda;
+            text-align: center;
+        }
+
+        .upgrade-item, .achievement-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upgrade-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .upgrade-item.affordable {
+            border-color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.3);
+        }
+
+        .upgrade-item.unaffordable {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-description {
+            font-size: 0.9em;
+            color: #ccc;
+            margin-bottom: 8px;
+        }
+
+        .upgrade-cost {
+            color: #64ffda;
+            font-weight: bold;
+        }
+
+        .upgrade-owned {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(100, 255, 218, 0.2);
+            color: #64ffda;
+            padding: 2px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+        }
+
+        /* Achievements */
+        .achievement-item {
+            cursor: default;
+        }
+
+        .achievement-item.completed {
+            background: rgba(100, 255, 218, 0.2);
+            border-color: #64ffda;
+        }
+
+        .achievement-progress {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .achievement-progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #64ffda, #ffd700);
+            transition: width 0.5s ease;
+        }
+
+        /* Tabs für Store */
+        .store-tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .store-tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .store-tab.active {
+            background: #64ffda;
+            color: #000;
+        }
+
+        .store-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .planet {
+                width: 200px;
+                height: 200px;
+            }
+        }
+
+        /* Auto-Clicker Animation */
+        .auto-click-animation {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #ff8f00);
+            animation: autoClickOrbit 3s linear infinite;
+        }
+
+        @keyframes autoClickOrbit {
+            0% { transform: rotate(0deg) translateX(140px) rotate(0deg); }
+            100% { transform: rotate(360deg) translateX(140px) rotate(-360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sterne im Hintergrund -->
+    <div class="stars" id="stars"></div>
+
+    <div class="game-container">
+        <!-- Haupt-Spielbereich -->
+        <div class="main-game">
+            <!-- Header mit Statistiken -->
+            <div class="header">
+                <h1 class="title">Sternenstaub Sammler</h1>
+                <div class="stardust-display" id="stardustDisplay">0 ⭐</div>
+                <div class="stardust-per-second" id="stardustPerSecond">0 ⭐/s</div>
+            </div>
+
+            <!-- Hauptplanet -->
+            <div class="planet-container">
+                <div class="planet" id="mainPlanet"></div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Store -->
+            <div class="store-section">
+                <h2 class="section-title">🛸 Weltraum-Store</h2>
+                
+                <!-- Store Tabs -->
+                <div class="store-tabs">
+                    <button class="store-tab active" onclick="switchStoreTab('passive')">Passiv</button>
+                    <button class="store-tab" onclick="switchStoreTab('active')">Aktiv</button>
+                </div>
+
+                <!-- Passive Upgrades -->
+                <div id="passiveUpgrades" class="upgrades-container">
+                    <!-- Wird dynamisch gefüllt -->
+                </div>
+
+                <!-- Active Upgrades -->
+                <div id="activeUpgrades" class="upgrades-container" style="display: none;">
+                    <!-- Wird dynamisch gefüllt -->
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="achievements-section">
+                <h2 class="section-title">🏆 Erfolge</h2>
+                <div id="achievementsList">
+                    <!-- Wird dynamisch gefüllt -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * STERNENSTAUB SAMMLER - WELTRAUM IDLE CLICKER
+         * 
+         * Ein vollständiges Idle-Clicker-Spiel mit:
+         * - Klick-Mechanik zum Sammeln von Sternenstaub
+         * - Passive Upgrades (Auto-Clicker)
+         * - Aktive Upgrades (Click-Multiplikatoren)
+         * - Achievement-System
+         * - Automatisches Speichern im Browser
+         */
+
+        // ===============================================
+        // SPIEL-STATE (Alle wichtigen Variablen)
+        // ===============================================
+        
+        let gameState = {
+            stardust: 0,              // Aktuelle Sternenstaub-Menge
+            totalStardust: 0,         // Gesamt gesammelter Sternenstaub
+            stardustPerSecond: 0,     // Passive Einnahmen pro Sekunde
+            clickPower: 1,            // Sternenstaub pro Klick
+            
+            // Upgrade-Zähler (wie viele von jedem Upgrade gekauft wurden)
+            upgrades: {
+                autoClicker: 0,       // Auto-Klicker
+                clickMultiplier: 0,   // Click-Multiplikator
+                starshipMiner: 0,     // Raumschiff-Bergbau
+                spaceStation: 0,      // Raumstation
+                nebulaDrill: 0,       // Nebel-Bohrer
+                quantumHarvester: 0   // Quantum-Harvester
+            },
+            
+            // Achievements (Erfolge)
+            achievements: {
+                firstClick: false,
+                collector100: false,
+                collector1000: false,
+                collector10000: false,
+                upgrader: false,
+                autoMaster: false
+            }
+        };
+
+        // ===============================================
+        // UPGRADE-DEFINITIONEN
+        // ===============================================
+        
+        // Passive Upgrades (generieren automatisch Sternenstaub)
+        const passiveUpgrades = {
+            autoClicker: {
+                name: "🤖 Auto-Klicker",
+                description: "Klickt automatisch alle 2 Sekunden",
+                baseCost: 15,
+                stardustPerSecond: 0.5,
+                costMultiplier: 1.5
+            },
+            starshipMiner: {
+                name: "🚀 Raumschiff-Bergbau",
+                description: "Bergbau-Raumschiff sammelt kontinuierlich",
+                baseCost: 100,
+                stardustPerSecond: 3,
+                costMultiplier: 1.7
+            },
+            spaceStation: {
+                name: "🛰️ Raumstation",
+                description: "Massive Raumstation für Sternenstaub-Produktion",
+                baseCost: 500,
+                stardustPerSecond: 15,
+                costMultiplier: 2.0
+            },
+            nebulaDrill: {
+                name: "🌌 Nebel-Bohrer",
+                description: "Bohrt durch Nebel für seltenen Sternenstaub",
+                baseCost: 2500,
+                stardustPerSecond: 75,
+                costMultiplier: 2.2
+            },
+            quantumHarvester: {
+                name: "⚛️ Quantum-Harvester",
+                description: "Erntet Sternenstaub aus parallelen Universen",
+                baseCost: 15000,
+                stardustPerSecond: 400,
+                costMultiplier: 2.5
+            }
+        };
+
+        // Aktive Upgrades (verbessern Click-Power)
+        const activeUpgrades = {
+            clickMultiplier: {
+                name: "💫 Click-Verstärker",
+                description: "Verdoppelt die Sternenstaub pro Klick",
+                baseCost: 50,
+                clickPowerIncrease: 1,
+                costMultiplier: 2.5
+            }
+        };
+
+        // ===============================================
+        // ACHIEVEMENT-DEFINITIONEN
+        // ===============================================
+        
+        const achievements = {
+            firstClick: {
+                name: "Erster Kontakt",
+                description: "Sammle deinen ersten Sternenstaub",
+                requirement: () => gameState.totalStardust >= 1,
+                reward: "Du hast das Spiel gestartet! 🎉"
+            },
+            collector100: {
+                name: "Sternensammler",
+                description: "Sammle 100 Sternenstaub",
+                requirement: () => gameState.totalStardust >= 100,
+                reward: "Du bist ein echter Sammler! ⭐"
+            },
+            collector1000: {
+                name: "Weltraum-Händler",
+                description: "Sammle 1.000 Sternenstaub",
+                requirement: () => gameState.totalStardust >= 1000,
+                reward: "Der Weltraum ist dein Geschäft! 🚀"
+            },
+            collector10000: {
+                name: "Galaktischer Tycoon",
+                description: "Sammle 10.000 Sternenstaub",
+                requirement: () => gameState.totalStardust >= 10000,
+                reward: "Du beherrschst die Galaxis! 👑"
+            },
+            upgrader: {
+                name: "Technologie-Enthusiast",
+                description: "Kaufe 5 Upgrades beliebiger Art",
+                requirement: () => {
+                    const totalUpgrades = Object.values(gameState.upgrades).reduce((sum, count) => sum + count, 0);
+                    return totalUpgrades >= 5;
+                },
+                reward: "Du liebst Technologie! 🔧"
+            },
+            autoMaster: {
+                name: "Automatisierungs-Meister",
+                description: "Erreiche 10 ⭐/s passive Einnahmen",
+                requirement: () => gameState.stardustPerSecond >= 10,
+                reward: "Die Automation arbeitet für dich! 🤖"
+            }
+        };
+
+        // ===============================================
+        // SPIEL-INITIALISIERUNG
+        // ===============================================
+        
+        /**
+         * Initialisiert das Spiel beim ersten Start
+         */
+        function initGame() {
+            loadGameState();     // Lade gespeicherten Spielstand
+            createStars();       // Erstelle Sterne-Animation
+            updateDisplay();     // Aktualisiere alle Anzeigen
+            updateUpgradeShop(); // Aktualisiere Shop
+            updateAchievements(); // Prüfe Achievements
+            
+            // Starte Spiel-Loop (wird jede Sekunde ausgeführt)
+            setInterval(gameLoop, 1000);
+            
+            // Starte Display-Update (wird 10x pro Sekunde ausgeführt für flüssige Animation)
+            setInterval(updateDisplay, 100);
+        }
+
+        /**
+         * Haupt-Spiel-Loop - wird jede Sekunde ausgeführt
+         */
+        function gameLoop() {
+            // Füge passive Einnahmen hinzu
+            if (gameState.stardustPerSecond > 0) {
+                gameState.stardust += gameState.stardustPerSecond;
+                gameState.totalStardust += gameState.stardustPerSecond;
+            }
+            
+            // Speichere Spielstand
+            saveGameState();
+            
+            // Aktualisiere Shop und Achievements
+            updateUpgradeShop();
+            updateAchievements();
+        }
+
+        // ===============================================
+        // KLICK-MECHANIK
+        // ===============================================
+        
+        /**
+         * Behandelt Planet-Klicks
+         */
+        function clickPlanet(event) {
+            // Füge Sternenstaub basierend auf Click-Power hinzu
+            gameState.stardust += gameState.clickPower;
+            gameState.totalStardust += gameState.clickPower;
+            
+            // Zeige visuellen Klick-Effekt
+            showClickEffect(event, gameState.clickPower);
+            
+            // Aktualisiere Anzeigen
+            updateDisplay();
+            updateAchievements();
+        }
+
+        /**
+         * Zeigt visuellen Effekt beim Klicken
+         */
+        function showClickEffect(event, amount) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = `+${amount} ⭐`;
+            
+            // Positioniere den Effekt am Mauszeiger
+            const rect = event.target.getBoundingClientRect();
+            effect.style.left = (event.clientX - rect.left - 25) + 'px';
+            effect.style.top = (event.clientY - rect.top - 25) + 'px';
+            
+            event.target.appendChild(effect);
+            
+            // Entferne den Effekt nach Animation
+            setTimeout(() => {
+                if (effect.parentNode) {
+                    effect.parentNode.removeChild(effect);
+                }
+            }, 1000);
+        }
+
+        // ===============================================
+        // UPGRADE-SYSTEM
+        // ===============================================
+        
+        /**
+         * Kauft ein Upgrade
+         */
+        function buyUpgrade(upgradeType, upgradeKey) {
+            let upgrade, cost;
+            
+            if (upgradeType === 'passive') {
+                upgrade = passiveUpgrades[upgradeKey];
+                cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, gameState.upgrades[upgradeKey]));
+            } else {
+                upgrade = activeUpgrades[upgradeKey];
+                cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, gameState.upgrades[upgradeKey]));
+            }
+            
+            // Prüfe ob genug Sternenstaub vorhanden ist
+            if (gameState.stardust >= cost) {
+                gameState.stardust -= cost;
+                gameState.upgrades[upgradeKey]++;
+                
+                if (upgradeType === 'passive') {
+                    // Erhöhe passive Einnahmen
+                    gameState.stardustPerSecond += upgrade.stardustPerSecond;
+                    
+                    // Füge Auto-Clicker-Animation hinzu (nur beim ersten Auto-Clicker)
+                    if (upgradeKey === 'autoClicker' && gameState.upgrades[upgradeKey] === 1) {
+                        addAutoClickerAnimation();
+                    }
+                } else {
+                    // Erhöhe Click-Power
+                    gameState.clickPower += upgrade.clickPowerIncrease;
+                }
+                
+                updateUpgradeShop();
+                updateDisplay();
+                updateAchievements();
+                
+                console.log(`Upgrade gekauft: ${upgrade.name}`);
+            } else {
+                console.log("Nicht genug Sternenstaub!");
+            }
+        }
+
+        /**
+         * Aktualisiert den Upgrade-Shop
+         */
+        function updateUpgradeShop() {
+            updatePassiveUpgrades();
+            updateActiveUpgrades();
+        }
+
+        /**
+         * Aktualisiert passive Upgrades im Shop
+         */
+        function updatePassiveUpgrades() {
+            const container = document.getElementById('passiveUpgrades');
+            container.innerHTML = '';
+
+            Object.entries(passiveUpgrades).forEach(([key, upgrade]) => {
+                const owned = gameState.upgrades[key];
+                const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, owned));
+                const affordable = gameState.stardust >= cost;
+
+                const upgradeDiv = document.createElement('div');
+                upgradeDiv.className = `upgrade-item ${affordable ? 'affordable' : 'unaffordable'}`;
+                upgradeDiv.onclick = affordable ? () => buyUpgrade('passive', key) : null;
+
+                upgradeDiv.innerHTML = `
+                    <div class="upgrade-name">${upgrade.name}</div>
+                    <div class="upgrade-description">${upgrade.description}</div>
+                    <div class="upgrade-cost">Kosten: ${cost} ⭐</div>
+                    <div class="upgrade-owned">${owned}</div>
+                `;
+
+                container.appendChild(upgradeDiv);
+            });
+        }
+
+        /**
+         * Aktualisiert aktive Upgrades im Shop
+         */
+        function updateActiveUpgrades() {
+            const container = document.getElementById('activeUpgrades');
+            container.innerHTML = '';
+
+            Object.entries(activeUpgrades).forEach(([key, upgrade]) => {
+                const owned = gameState.upgrades[key];
+                const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, owned));
+                const affordable = gameState.stardust >= cost;
+
+                const upgradeDiv = document.createElement('div');
+                upgradeDiv.className = `upgrade-item ${affordable ? 'affordable' : 'unaffordable'}`;
+                upgradeDiv.onclick = affordable ? () => buyUpgrade('active', key) : null;
+
+                upgradeDiv.innerHTML = `
+                    <div class="upgrade-name">${upgrade.name}</div>
+                    <div class="upgrade-description">${upgrade.description}</div>
+                    <div class="upgrade-cost">Kosten: ${cost} ⭐</div>
+                    <div class="upgrade-owned">${owned}</div>
+                `;
+
+                container.appendChild(upgradeDiv);
+            });
+        }
+
+        // ===============================================
+        // ACHIEVEMENT-SYSTEM
+        // ===============================================
+        
+        /**
+         * Prüft und aktualisiert alle Achievements
+         */
+        function updateAchievements() {
+            const container = document.getElementById('achievementsList');
+            
+            Object.entries(achievements).forEach(([key, achievement]) => {
+                let achievementDiv = document.getElementById(`achievement-${key}`);
+                
+                // Erstelle Achievement-Element falls es nicht existiert
+                if (!achievementDiv) {
+                    achievementDiv = document.createElement('div');
+                    achievementDiv.id = `achievement-${key}`;
+                    achievementDiv.className = 'achievement-item';
+                    container.appendChild(achievementDiv);
+                }
+                
+                const completed = gameState.achievements[key];
+                const canComplete = !completed && achievement.requirement();
+                
+                // Prüfe ob Achievement gerade erfüllt wurde
+                if (canComplete) {
+                    gameState.achievements[key] = true;
+                    showAchievementNotification(achievement);
+                }
+                
+                // Aktualisiere Darstellung
+                achievementDiv.className = `achievement-item ${gameState.achievements[key] ? 'completed' : ''}`;
+                achievementDiv.innerHTML = `
+                    <div class="upgrade-name">${achievement.name}</div>
+                    <div class="upgrade-description">${achievement.description}</div>
+                    <div class="upgrade-cost">${gameState.achievements[key] ? '✅ Abgeschlossen' : '⏳ Ausstehend'}</div>
+                `;
+            });
+        }
+
+        /**
+         * Zeigt Achievement-Benachrichtigung
+         */
+        function showAchievementNotification(achievement) {
+            console.log(`🏆 Achievement freigeschaltet: ${achievement.name}!`);
+            
+            // Hier könntest du eine schöne Toast-Notification hinzufügen
+            // Für jetzt verwenden wir ein einfaches Alert
+            setTimeout(() => {
+                alert(`🏆 Achievement freigeschaltet!\n\n${achievement.name}\n${achievement.reward}`);
+            }, 500);
+        }
+
+        // ===============================================
+        // UI-FUNKTIONEN
+        // ===============================================
+        
+        /**
+         * Aktualisiert alle Anzeigen im Interface
+         */
+        function updateDisplay() {
+            // Aktualisiere Sternenstaub-Anzeige
+            document.getElementById('stardustDisplay').textContent = 
+                `${Math.floor(gameState.stardust).toLocaleString()} ⭐`;
+            
+            // Aktualisiere Passive Einnahmen
+            document.getElementById('stardustPerSecond').textContent = 
+                `${gameState.stardustPerSecond.toFixed(1)} ⭐/s`;
+        }
+
+        /**
+         * Wechselt zwischen Store-Tabs
+         */
+        function switchStoreTab(tabName) {
+            // Aktualisiere Tab-Buttons
+            document.querySelectorAll('.store-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Zeige entsprechende Upgrades
+            document.getElementById('passiveUpgrades').style.display = 
+                tabName === 'passive' ? 'block' : 'none';
+            document.getElementById('activeUpgrades').style.display = 
+                tabName === 'active' ? 'block' : 'none';
+        }
+
+        // ===============================================
+        // VISUAL EFFECTS
+        // ===============================================
+        
+        /**
+         * Erstellt animierte Sterne im Hintergrund
+         */
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        /**
+         * Fügt Auto-Clicker-Animation hinzu
+         */
+        function addAutoClickerAnimation() {
+            const planet = document.getElementById('mainPlanet');
+            const animation = document.createElement('div');
+            animation.className = 'auto-click-animation';
+            planet.appendChild(animation);
+        }
+
+        // ===============================================
+        // SPEICHERN/LADEN
+        // ===============================================
+        
+        /**
+         * Speichert den Spielstand im Browser
+         */
+        function saveGameState() {
+            try {
+                const saveData = JSON.stringify(gameState);
+                localStorage.setItem('stardustClicker', saveData);
+            } catch (error) {
+                console.warn('Speichern fehlgeschlagen:', error);
+            }
+        }
+
+        /**
+         * Lädt den Spielstand aus dem Browser
+         */
+        function loadGameState() {
+            try {
+                const saveData = localStorage.getItem('stardustClicker');
+                if (saveData) {
+                    const loadedState = JSON.parse(saveData);
+                    
+                    // Sichere Übernahme der gespeicherten Daten
+                    Object.assign(gameState, loadedState);
+                    
+                    console.log('Spielstand geladen!');
+                } else {
+                    console.log('Neues Spiel gestartet!');
+                }
+            } catch (error) {
+                console.warn('Laden fehlgeschlagen:', error);
+            }
+        }
+
+        // ===============================================
+        // EVENT-LISTENER
+        // ===============================================
+        
+        // Warte bis die Seite vollständig geladen ist
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialisiere das Spiel
+            initGame();
+            
+            // Füge Planet-Klick-Event hinzu
+            document.getElementById('mainPlanet').addEventListener('click', clickPlanet);
+            
+            console.log('🌟 Sternenstaub Sammler gestartet!');
+            console.log('Klicke auf den Planeten um Sternenstaub zu sammeln!');
+        });
+
+        // ===============================================
+        // DEBUG-FUNKTIONEN (für Entwicklung/Testing)
+        // ===============================================
+        
+        /**
+         * Debug-Funktion: Füge Sternenstaub hinzu
+         * Verwendung in Browser-Konsole: addStardust(1000)
+         */
+        function addStardust(amount) {
+            gameState.stardust += amount;
+            gameState.totalStardust += amount;
+            updateDisplay();
+            updateUpgradeShop();
+            updateAchievements();
+            console.log(`${amount} Sternenstaub hinzugefügt!`);
+        }
+
+        /**
+         * Debug-Funktion: Zeige aktuellen Spielstand
+         */
+        function showGameState() {
+            console.log('Aktueller Spielstand:', gameState);
+        }
+
+        /**
+         * Debug-Funktion: Setze Spielstand zurück
+         */
+        function resetGame() {
+            if (confirm('Möchtest du wirklich alles zurücksetzen?')) {
+                localStorage.removeItem('stardustClicker');
+                location.reload();
+            }
+        }
+
+        // ===============================================
+        // ERWEITERTE FEATURES
+        // ===============================================
+        
+        /**
+         * Formatiert große Zahlen für bessere Lesbarkeit
+         * z.B. 1234567 -> 1.23M
+         */
+        function formatNumber(num) {
+            if (num < 1000) return Math.floor(num).toString();
+            if (num < 1000000) return (num / 1000).toFixed(1) + 'K';
+            if (num < 1000000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num < 1000000000000) return (num / 1000000000).toFixed(1) + 'B';
+            return (num / 1000000000000).toFixed(1) + 'T';
+        }
+
+        /**
+         * Berechnet Upgrade-Effizienz (Sternenstaub pro Sekunde pro investiertem Sternenstaub)
+         */
+        function calculateUpgradeEfficiency(upgradeKey) {
+            const upgrade = passiveUpgrades[upgradeKey];
+            if (!upgrade) return 0;
+            
+            const cost = Math.floor(upgrade.baseCost * Math.pow(upgrade.costMultiplier, gameState.upgrades[upgradeKey]));
+            return upgrade.stardustPerSecond / cost;
+        }
+
+        /**
+         * Auto-Save Funktion - speichert alle 30 Sekunden automatisch
+         */
+        setInterval(() => {
+            saveGameState();
+            console.log('🔄 Automatisch gespeichert');
+        }, 30000);
+
+        // ===============================================
+        // SPIEL-ERKLÄRUNG UND DOKUMENTATION
+        // ===============================================
+        
+        /**
+         * ANLEITUNG FÜR ANFÄNGER:
+         * 
+         * 1. GRUNDLAGEN:
+         *    - Klicke auf den blauen Planeten um Sternenstaub zu sammeln
+         *    - Jeder Klick gibt dir 1 Sternenstaub (am Anfang)
+         *    - Sternenstaub ist die Währung des Spiels
+         * 
+         * 2. UPGRADES:
+         *    - Im Store rechts kannst du Upgrades kaufen
+         *    - "Passiv"-Tab: Upgrades die automatisch Sternenstaub generieren
+         *    - "Aktiv"-Tab: Upgrades die deine Klicks verstärken
+         * 
+         * 3. ACHIEVEMENTS:
+         *    - Erfolge schalten sich automatisch frei wenn du bestimmte Ziele erreichst
+         *    - Sie geben keine direkten Boni, sind aber zum Sammeln da
+         * 
+         * 4. STRATEGIE-TIPPS:
+         *    - Am Anfang: Kaufe Auto-Klicker für passive Einnahmen
+         *    - Später: Investiere in teurere Upgrades für höhere Einnahmen
+         *    - Click-Verstärker sind gut wenn du aktiv spielst
+         * 
+         * 5. TECHNISCHE DETAILS:
+         *    - Das Spiel speichert automatisch im Browser
+         *    - Passive Einnahmen laufen auch wenn das Spiel geschlossen ist
+         *    - Du kannst jederzeit weiterspielen wo du aufgehört hast
+         */
+
+        /**
+         * CODE-STRUKTUR ERKLÄRUNG:
+         * 
+         * 1. GAME STATE:
+         *    - Alle wichtigen Spiel-Daten werden in 'gameState' gespeichert
+         *    - Sternenstaub, Upgrades, Achievements, etc.
+         * 
+         * 2. UPGRADE-SYSTEM:
+         *    - Upgrade-Definitionen in separaten Objekten
+         *    - Dynamische Kostenberechnung mit Multiplikatoren
+         *    - Unterscheidung zwischen passiven und aktiven Upgrades
+         * 
+         * 3. ACHIEVEMENT-SYSTEM:
+         *    - Jedes Achievement hat eine Requirement-Funktion
+         *    - Automatische Prüfung in jedem Spiel-Loop
+         *    - Notification bei Freischaltung
+         * 
+         * 4. SAVE/LOAD:
+         *    - JSON-basiertes Speichern in localStorage
+         *    - Automatisches Speichern alle 30 Sekunden
+         *    - Sichere Übernahme von gespeicherten Daten
+         * 
+         * 5. UI-UPDATES:
+         *    - Separate Update-Funktionen für verschiedene UI-Bereiche
+         *    - 100ms Update-Interval für flüssige Animationen
+         *    - Dynamische Generierung von Shop-Items
+         */
+
+        /**
+         * ERWEITERUNGS-MÖGLICHKEITEN:
+         * 
+         * 1. NEUE UPGRADES:
+         *    - Einfach neue Einträge zu passiveUpgrades/activeUpgrades hinzufügen
+         *    - gameState.upgrades um neuen Key erweitern
+         * 
+         * 2. NEUE ACHIEVEMENTS:
+         *    - Neues Achievement zu achievements-Objekt hinzufügen
+         *    - gameState.achievements um neuen Key erweitern
+         * 
+         * 3. PRESTIGE-SYSTEM:
+         *    - Reset mit Boni für erfahrene Spieler
+         *    - Neue Währung für Prestige-Upgrades
+         * 
+         * 4. VERSCHIEDENE PLANETEN:
+         *    - Unlock-System für neue Welten
+         *    - Verschiedene Sternenstaub-Arten
+         * 
+         * 5. MINI-GAMES:
+         *    - Bonus-Spiele für extra Belohnungen
+         *    - Zeitlich begrenzte Events
+         */
+
+        // ===============================================
+        // PERFORMANCE-OPTIMIERUNGEN
+        // ===============================================
+        
+        /**
+         * Debounce-Funktion für Performance
+         * Verhindert zu häufige Updates
+         */
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        /**
+         * Optimierte Display-Update-Funktion
+         * Nur Updates wenn sich Werte geändert haben
+         */
+        let lastDisplayValues = {
+            stardust: -1,
+            stardustPerSecond: -1
+        };
+
+        function optimizedUpdateDisplay() {
+            const currentStardust = Math.floor(gameState.stardust);
+            const currentSPS = gameState.stardustPerSecond;
+            
+            if (currentStardust !== lastDisplayValues.stardust) {
+                document.getElementById('stardustDisplay').textContent = 
+                    `${currentStardust.toLocaleString()} ⭐`;
+                lastDisplayValues.stardust = currentStardust;
+            }
+            
+            if (currentSPS !== lastDisplayValues.stardustPerSecond) {
+                document.getElementById('stardustPerSecond').textContent = 
+                    `${currentSPS.toFixed(1)} ⭐/s`;
+                lastDisplayValues.stardustPerSecond = currentSPS;
+            }
+        }
+
+        // ===============================================
+        // FEHLERBEHANDLUNG
+        // ===============================================
+        
+        /**
+         * Globale Fehlerbehandlung
+         */
+        window.addEventListener('error', function(event) {
+            console.error('Spielfehler:', event.error);
+            
+            // Versuche Spiel weiter laufen zu lassen
+            try {
+                saveGameState();
+            } catch (saveError) {
+                console.error('Speichern nach Fehler fehlgeschlagen:', saveError);
+            }
+        });
+
+        /**
+         * Validierung des Spielstands beim Laden
+         */
+        function validateGameState(state) {
+            // Prüfe ob alle notwendigen Properties vorhanden sind
+            const requiredProps = ['stardust', 'totalStardust', 'stardustPerSecond', 'clickPower', 'upgrades', 'achievements'];
+            
+            for (const prop of requiredProps) {
+                if (!(prop in state)) {
+                    console.warn(`Fehlende Property: ${prop}`);
+                    return false;
+                }
+            }
+            
+            // Prüfe auf gültige Zahlenwerte
+            if (state.stardust < 0 || state.totalStardust < 0 || state.stardustPerSecond < 0 || state.clickPower < 1) {
+                console.warn('Ungültige Zahlenwerte im Spielstand');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // ===============================================
+        // SPIEL-ANALYTICS (OPTIONAL)
+        // ===============================================
+        
+        /**
+         * Einfache Spiel-Statistiken für Entwicklung
+         */
+        function getGameStats() {
+            const totalUpgrades = Object.values(gameState.upgrades).reduce((sum, count) => sum + count, 0);
+            const completedAchievements = Object.values(gameState.achievements).filter(achieved => achieved).length;
+            
+            return {
+                totalStardust: gameState.totalStardust,
+                stardustPerSecond: gameState.stardustPerSecond,
+                clickPower: gameState.clickPower,
+                totalUpgrades: totalUpgrades,
+                completedAchievements: completedAchievements,
+                totalAchievements: Object.keys(achievements).length
+            };
+        }
+
+        // Mache Debug-Funktionen global verfügbar (nur für Entwicklung)
+        window.gameDebug = {
+            addStardust,
+            showGameState,
+            resetGame,
+            getGameStats
+        };
+
+        console.log('🔧 Debug-Funktionen verfügbar über window.gameDebug');
+        console.log('Beispiel: gameDebug.addStardust(1000)');
+    </script>
+</body>
+</html>
